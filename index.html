@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Time Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        h2 {
+            color: #555;
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .login-form, .clock-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-width: 400px;
+        }
+
+        label {
+            font-weight: 500;
+            color: #555;
+            margin-bottom: 5px;
+        }
+
+        input, select {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #5568d3;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-success {
+            background: #28a745;
+            font-size: 18px;
+            padding: 16px;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            font-size: 18px;
+            padding: 16px;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .store-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .store-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .store-card:hover {
+            border-color: #667eea;
+        }
+
+        .store-card.active {
+            border-color: #667eea;
+            background: #e7eafe;
+        }
+
+        .store-card h3 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .current-status {
+            background: #e7f5ff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .status-text {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .time-display {
+            font-size: 24px;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #555;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .filter-section {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-section select {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .logout-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+        }
+
+        .employee-hours {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .hours-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .hour-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .hour-card h4 {
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        .hour-card .hours {
+            font-size: 24px;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Login Screen -->
+        <div id="loginScreen" class="card">
+            <h1>🕐 Time Tracker</h1>
+            <p class="subtitle">Twin Smoke Shop & Best Value Vape Shop</p>
+            
+            <div class="login-form">
+                <div>
+                    <label>Employee Name</label>
+                    <input type="text" id="employeeName" placeholder="Enter your name">
+                </div>
+                
+                <div>
+                    <label>PIN Code</label>
+                    <input type="password" id="pinCode" placeholder="Enter your PIN">
+                </div>
+                
+                <button onclick="login()">Login</button>
+                
+                <div id="loginError" class="alert alert-error hidden"></div>
+            </div>
+        </div>
+
+        <!-- Employee Dashboard -->
+        <div id="employeeDashboard" class="card hidden">
+            <button class="logout-btn btn-secondary" onclick="logout()">Logout</button>
+            
+            <h1>Welcome, <span id="employeeNameDisplay"></span>!</h1>
+            <p class="subtitle">Enter your working hours</p>
+
+            <div id="alertMessage" class="alert hidden"></div>
+
+            <!-- Manual Entry Form -->
+            <h2>Add Hours</h2>
+            <div class="clock-form">
+                <div>
+                    <label>Date</label>
+                    <input type="date" id="entryDate" required>
+                </div>
+
+                <div>
+                    <label>Store</label>
+                    <select id="entryStore" required>
+                        <option value="">Select store...</option>
+                        <option value="Twin Smoke Shop">🔥 Twin Smoke Shop</option>
+                        <option value="Best Value Vape Shop">💨 Best Value Vape Shop</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Hours Worked</label>
+                    <input type="number" id="entryHours" min="0" max="24" step="0.5" placeholder="e.g., 8 or 8.5" required>
+                </div>
+
+                <button class="btn-success" onclick="submitHours()">Submit Hours</button>
+            </div>
+
+            <!-- Employee's Hours Summary -->
+            <div class="employee-hours">
+                <h2>Your Hours This Week</h2>
+                <div class="hours-grid">
+                    <div class="hour-card">
+                        <h4>Twin Smoke Shop</h4>
+                        <div class="hours" id="empStore1Hours">0.0 hrs</div>
+                    </div>
+                    <div class="hour-card">
+                        <h4>Best Value Vape Shop</h4>
+                        <div class="hours" id="empStore2Hours">0.0 hrs</div>
+                    </div>
+                    <div class="hour-card">
+                        <h4>Total Hours</h4>
+                        <div class="hours" id="empTotalHours">0.0 hrs</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Entries -->
+            <h2>Your Recent Entries</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Store</th>
+                        <th>Hours</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="employeeEntriesTable"></tbody>
+            </table>
+        </div>
+
+        <!-- Admin Dashboard -->
+        <div id="adminDashboard" class="card hidden">
+            <button class="logout-btn btn-secondary" onclick="logout()">Logout</button>
+            
+            <h1>👔 Admin Dashboard</h1>
+            <p class="subtitle">Manage employees and view all hours</p>
+
+            <div id="adminAlertMessage" class="alert hidden"></div>
+
+            <!-- Change Admin PIN -->
+            <h2>🔐 Change Your PIN</h2>
+            <div class="clock-form" style="max-width: 400px;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end;">
+                    <div>
+                        <label>Current PIN</label>
+                        <input type="password" id="currentPin" placeholder="Current PIN" maxlength="4">
+                    </div>
+                    <div>
+                        <label>New PIN</label>
+                        <input type="password" id="newPin" placeholder="New PIN" maxlength="4">
+                    </div>
+                    <button onclick="changeAdminPin()">Change PIN</button>
+                </div>
+            </div>
+
+            <hr style="margin: 40px 0; border: none; border-top: 2px solid #e0e0e0;">
+
+            <!-- Employee Management -->
+            <h2>Manage Employees</h2>
+            <div class="clock-form" style="max-width: 500px;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 10px; align-items: end;">
+                    <div>
+                        <label>Employee Name</label>
+                        <input type="text" id="newEmployeeName" placeholder="Full name">
+                    </div>
+                    <div>
+                        <label>PIN Code</label>
+                        <input type="text" id="newEmployeePin" placeholder="4 digits" maxlength="4">
+                    </div>
+                    <div></div>
+                    <button onclick="addEmployee()" style="white-space: nowrap;">Add Employee</button>
+                </div>
+            </div>
+
+            <!-- Employee List -->
+            <div style="margin: 20px 0;">
+                <h3>Current Employees</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>PIN</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="employeeListTable"></tbody>
+                </table>
+            </div>
+
+            <hr style="margin: 40px 0; border: none; border-top: 2px solid #e0e0e0;">
+
+            <!-- Filters -->
+            <h2>Employee Hours</h2>
+            <div class="filter-section">
+                <select id="filterEmployee" onchange="updateAdminView()">
+                    <option value="all">All Employees</option>
+                </select>
+                <select id="filterStore" onchange="updateAdminView()">
+                    <option value="all">All Stores</option>
+                    <option value="Twin Smoke Shop">Twin Smoke Shop</option>
+                    <option value="Best Value Vape Shop">Best Value Vape Shop</option>
+                </select>
+            </div>
+
+            <!-- Summary Cards -->
+            <div class="hours-grid" id="adminSummary"></div>
+
+            <!-- All Entries -->
+            <h2>All Time Entries</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Employee</th>
+                        <th>Date</th>
+                        <th>Store</th>
+                        <th>Hours</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="adminEntriesTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Load data from localStorage or initialize
+        let users = JSON.parse(localStorage.getItem('users')) || {
+            'admin': { pin: '0000', role: 'admin', name: 'Admin' }
+        };
+
+        let timeEntries = JSON.parse(localStorage.getItem('timeEntries')) || [];
+        let currentUser = null;
+        let selectedStore = null;
+
+        // Convert date strings back to Date objects
+        timeEntries = timeEntries.map(entry => ({
+            ...entry,
+            date: new Date(entry.date)
+        }));
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('users', JSON.stringify(users));
+            localStorage.setItem('timeEntries', JSON.stringify(timeEntries));
+        }
+
+        function login() {
+            const name = document.getElementById('employeeName').value.trim();
+            const pin = document.getElementById('pinCode').value;
+            const errorDiv = document.getElementById('loginError');
+
+            if (!name || !pin) {
+                showError(errorDiv, 'Please enter name and PIN');
+                return;
+            }
+
+            const user = users[name];
+            if (!user || user.pin !== pin) {
+                showError(errorDiv, 'Invalid name or PIN');
+                return;
+            }
+
+            currentUser = user;
+            document.getElementById('loginScreen').classList.add('hidden');
+            
+            if (user.role === 'admin') {
+                showAdminDashboard();
+            } else {
+                showEmployeeDashboard();
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            selectedStore = null;
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('employeeDashboard').classList.add('hidden');
+            document.getElementById('adminDashboard').classList.add('hidden');
+            document.getElementById('employeeName').value = '';
+            document.getElementById('pinCode').value = '';
+            document.getElementById('loginError').classList.add('hidden');
+        }
+
+        function showEmployeeDashboard() {
+            document.getElementById('employeeDashboard').classList.remove('hidden');
+            document.getElementById('employeeNameDisplay').textContent = currentUser.name;
+            
+            // Set today's date as default
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('entryDate').value = today;
+            
+            updateEmployeeView();
+        }
+
+        function showAdminDashboard() {
+            document.getElementById('adminDashboard').classList.remove('hidden');
+            updateEmployeeList();
+            updateEmployeeFilter();
+            updateAdminView();
+        }
+
+        function changeAdminPin() {
+            const currentPin = document.getElementById('currentPin').value.trim();
+            const newPin = document.getElementById('newPin').value.trim();
+
+            if (!currentPin || !newPin) {
+                showAdminAlert('Please enter both current and new PIN', 'error');
+                return;
+            }
+
+            if (currentPin !== users['admin'].pin) {
+                showAdminAlert('Current PIN is incorrect', 'error');
+                return;
+            }
+
+            if (newPin.length !== 4 || !/^\d+$/.test(newPin)) {
+                showAdminAlert('New PIN must be 4 digits', 'error');
+                return;
+            }
+
+            if (currentPin === newPin) {
+                showAdminAlert('New PIN must be different from current PIN', 'error');
+                return;
+            }
+
+            users['admin'].pin = newPin;
+            saveData();
+
+            document.getElementById('currentPin').value = '';
+            document.getElementById('newPin').value = '';
+
+            showAdminAlert('PIN changed successfully! Please remember your new PIN.', 'success');
+        }
+
+        function submitHours() {
+            const date = document.getElementById('entryDate').value;
+            const store = document.getElementById('entryStore').value;
+            const hours = parseFloat(document.getElementById('entryHours').value);
+
+            if (!date || !store || !hours || hours <= 0) {
+                showAlert('Please fill in all fields', 'error');
+                return;
+            }
+
+            const entry = {
+                employee: currentUser.name,
+                date: new Date(date),
+                store: store,
+                hours: hours
+            };
+
+            timeEntries.push(entry);
+            saveData();
+
+            // Clear form
+            document.getElementById('entryStore').value = '';
+            document.getElementById('entryHours').value = '';
+            
+            showAlert(`Successfully added ${hours} hours for ${store}`, 'success');
+            updateEmployeeView();
+        }
+
+        function deleteEntry(index) {
+            if (confirm('Are you sure you want to delete this entry?')) {
+                timeEntries.splice(index, 1);
+                saveData();
+                
+                if (currentUser.role === 'admin') {
+                    updateAdminView();
+                } else {
+                    updateEmployeeView();
+                }
+            }
+        }
+
+        function updateEmployeeView() {
+            const entries = timeEntries.filter(e => e.employee === currentUser.name);
+            
+            // Calculate weekly hours
+            const weekStart = new Date();
+            weekStart.setDate(weekStart.getDate() - weekStart.getDay());
+            weekStart.setHours(0, 0, 0, 0);
+
+            const weekEntries = entries.filter(e => new Date(e.date) >= weekStart);
+            
+            const store1Hours = weekEntries
+                .filter(e => e.store === 'Twin Smoke Shop')
+                .reduce((sum, e) => sum + e.hours, 0);
+            
+            const store2Hours = weekEntries
+                .filter(e => e.store === 'Best Value Vape Shop')
+                .reduce((sum, e) => sum + e.hours, 0);
+
+            document.getElementById('empStore1Hours').textContent = store1Hours.toFixed(1) + ' hrs';
+            document.getElementById('empStore2Hours').textContent = store2Hours.toFixed(1) + ' hrs';
+            document.getElementById('empTotalHours').textContent = (store1Hours + store2Hours).toFixed(1) + ' hrs';
+
+            // Recent entries table
+            const tbody = document.getElementById('employeeEntriesTable');
+            tbody.innerHTML = '';
+            
+            const sortedEntries = entries.slice().sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            sortedEntries.slice(0, 15).forEach((entry, index) => {
+                const actualIndex = timeEntries.findIndex(e => 
+                    e.employee === entry.employee && 
+                    e.date.getTime() === new Date(entry.date).getTime() && 
+                    e.store === entry.store &&
+                    e.hours === entry.hours
+                );
+                
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td>${new Date(entry.date).toLocaleDateString()}</td>
+                    <td>${entry.store}</td>
+                    <td>${entry.hours.toFixed(1)} hrs</td>
+                    <td><button class="btn-secondary" style="padding: 6px 12px; font-size: 14px;" onclick="deleteEntry(${actualIndex})">Delete</button></td>
+                `;
+            });
+        }
+
+        function addEmployee() {
+            const name = document.getElementById('newEmployeeName').value.trim();
+            const pin = document.getElementById('newEmployeePin').value.trim();
+
+            if (!name || !pin) {
+                showAdminAlert('Please enter name and PIN', 'error');
+                return;
+            }
+
+            if (pin.length !== 4 || !/^\d+$/.test(pin)) {
+                showAdminAlert('PIN must be 4 digits', 'error');
+                return;
+            }
+
+            if (users[name]) {
+                showAdminAlert('Employee already exists', 'error');
+                return;
+            }
+
+            users[name] = {
+                name: name,
+                pin: pin,
+                role: 'employee'
+            };
+
+            saveData();
+            
+            document.getElementById('newEmployeeName').value = '';
+            document.getElementById('newEmployeePin').value = '';
+            
+            showAdminAlert(`Employee ${name} added successfully`, 'success');
+            updateEmployeeList();
+            updateEmployeeFilter();
+        }
+
+        function deleteEmployee(name) {
+            if (name === 'admin') {
+                showAdminAlert('Cannot delete admin account', 'error');
+                return;
+            }
+
+            if (confirm(`Are you sure you want to delete ${name}? This will also delete all their time entries.`)) {
+                delete users[name];
+                timeEntries = timeEntries.filter(e => e.employee !== name);
+                saveData();
+                
+                showAdminAlert(`Employee ${name} deleted`, 'success');
+                updateEmployeeList();
+                updateEmployeeFilter();
+                updateAdminView();
+            }
+        }
+
+        function updateEmployeeList() {
+            const tbody = document.getElementById('employeeListTable');
+            tbody.innerHTML = '';
+
+            Object.values(users).forEach(user => {
+                if (user.role === 'employee') {
+                    const row = tbody.insertRow();
+                    row.innerHTML = `
+                        <td>${user.name}</td>
+                        <td>${user.pin}</td>
+                        <td><button class="btn-secondary" style="padding: 6px 12px; font-size: 14px;" onclick="deleteEmployee('${user.name}')">Delete</button></td>
+                    `;
+                }
+            });
+        }
+
+        function updateEmployeeFilter() {
+            const select = document.getElementById('filterEmployee');
+            select.innerHTML = '<option value="all">All Employees</option>';
+            
+            Object.values(users).forEach(user => {
+                if (user.role === 'employee') {
+                    const option = document.createElement('option');
+                    option.value = user.name;
+                    option.textContent = user.name;
+                    select.appendChild(option);
+                }
+            });
+        }
+
+        function updateAdminView() {
+            const filterEmp = document.getElementById('filterEmployee').value;
+            const filterStore = document.getElementById('filterStore').value;
+
+            let filtered = timeEntries;
+            
+            if (filterEmp !== 'all') {
+                filtered = filtered.filter(e => e.employee === filterEmp);
+            }
+            if (filterStore !== 'all') {
+                filtered = filtered.filter(e => e.store === filterStore);
+            }
+
+            // Summary
+            const summary = document.getElementById('adminSummary');
+            const totalHours = filtered.reduce((sum, e) => sum + e.hours, 0);
+            const store1Hours = filtered.filter(e => e.store === 'Twin Smoke Shop').reduce((sum, e) => sum + e.hours, 0);
+            const store2Hours = filtered.filter(e => e.store === 'Best Value Vape Shop').reduce((sum, e) => sum + e.hours, 0);
+
+            summary.innerHTML = `
+                <div class="hour-card">
+                    <h4>Total Hours (All)</h4>
+                    <div class="hours">${totalHours.toFixed(1)} hrs</div>
+                </div>
+                <div class="hour-card">
+                    <h4>Twin Smoke Shop</h4>
+                    <div class="hours">${store1Hours.toFixed(1)} hrs</div>
+                </div>
+                <div class="hour-card">
+                    <h4>Best Value Vape Shop</h4>
+                    <div class="hours">${store2Hours.toFixed(1)} hrs</div>
+                </div>
+            `;
+
+            // Entries table
+            const tbody = document.getElementById('adminEntriesTable');
+            tbody.innerHTML = '';
+            
+            const sortedFiltered = filtered.slice().sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            sortedFiltered.forEach(entry => {
+                const actualIndex = timeEntries.findIndex(e => 
+                    e.employee === entry.employee && 
+                    e.date.getTime() === new Date(entry.date).getTime() && 
+                    e.store === entry.store &&
+                    e.hours === entry.hours
+                );
+                
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td>${entry.employee}</td>
+                    <td>${new Date(entry.date).toLocaleDateString()}</td>
+                    <td>${entry.store}</td>
+                    <td>${entry.hours.toFixed(1)} hrs</td>
+                    <td><button class="btn-secondary" style="padding: 6px 12px; font-size: 14px;" onclick="deleteEntry(${actualIndex})">Delete</button></td>
+                `;
+            });
+        }
+
+        function showAlert(message, type) {
+            const alert = document.getElementById('alertMessage');
+            alert.textContent = message;
+            alert.className = `alert alert-${type}`;
+            alert.classList.remove('hidden');
+            setTimeout(() => alert.classList.add('hidden'), 4000);
+        }
+
+        function showAdminAlert(message, type) {
+            const alert = document.getElementById('adminAlertMessage');
+            alert.textContent = message;
+            alert.className = `alert alert-${type}`;
+            alert.classList.remove('hidden');
+            setTimeout(() => alert.classList.add('hidden'), 4000);
+        }
+
+        function showError(element, message) {
+            element.textContent = message;
+            element.classList.remove('hidden');
+            setTimeout(() => element.classList.add('hidden'), 4000);
+        }
+    </script>
+</body>
+</html>
